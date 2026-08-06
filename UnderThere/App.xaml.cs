@@ -1,10 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 using Mutagen.Bethesda.Skyrim;
 using Mutagen.Bethesda.Synthesis;
 using Noggog.WPF;
-using ReactiveUI.Builder;
 using UnderThere.Settings;
 using UnderThere.UI;
 
@@ -35,13 +36,7 @@ namespace UnderThere
 
             base.OnStartup(e);
 
-            // ReactiveUI 20+ no longer self-registers on assembly load, and the Mutagen record
-            // pickers are ReactiveUI views, so its WPF platform services have to be in place before
-            // the first view is constructed.
-            RxAppBuilder.CreateReactiveUIBuilder()
-                .WithCoreServices()
-                .WithWpf()
-                .BuildApp();
+            InitializeReactiveUI();
 
             SynthesisPipeline.Instance
                 .SetOpenForSettings(OpenForSettings)
@@ -51,6 +46,81 @@ namespace UnderThere
                 .SetForWpf()
                 .Run(e.Args)
                 .Wait();
+        }
+
+        /// <summary>
+        /// Registers ReactiveUI's WPF platform services, which the Mutagen record pickers need
+        /// before the first view is constructed.
+        ///
+        /// <para>Done by reflection because the ReactiveUI version is not ours to pin. Synthesis
+        /// rewrites this project's Mutagen and Synthesis package versions to whatever the Synthesis
+        /// build running the patcher uses, and ReactiveUI arrives transitively behind those: a
+        /// current Synthesis pulls Mutagen 0.51 and with it ReactiveUI 19, which self-registers on
+        /// assembly load and has no RxAppBuilder at all, while Mutagen 0.54 pulls ReactiveUI 20+,
+        /// which stopped self-registering and needs the builder. Referencing the builder directly
+        /// compiles against one and fails against the other, which is exactly how the first attempt
+        /// broke inside Synthesis while building fine locally.</para>
+        ///
+        /// <para>No-op when RxAppBuilder is absent - that is the self-registering ReactiveUI, which
+        /// needs nothing done.</para>
+        /// </summary>
+        private static void InitializeReactiveUI()
+        {
+            try
+            {
+                var builderType = Type.GetType("ReactiveUI.Builder.RxAppBuilder, ReactiveUI");
+                var create = builderType?.GetMethod("CreateReactiveUIBuilder",
+                    BindingFlags.Public | BindingFlags.Static, Type.EmptyTypes);
+                var builder = create?.Invoke(null, null);
+                if (builder == null) return;
+
+                // WithCoreServices/WithWpf/BuildApp are extension methods spread across ReactiveUI
+                // and ReactiveUI.Wpf, so they are located by scanning the loaded ReactiveUI
+                // assemblies rather than by naming their (version-specific) holder types.
+                builder = InvokeBuilderStep(builder, "WithCoreServices") ?? builder;
+                builder = InvokeBuilderStep(builder, "WithWpf") ?? builder;
+                InvokeBuilderStep(builder, "BuildApp");
+            }
+            catch (Exception ex)
+            {
+                LogCrash("InitializeReactiveUI", ex);
+            }
+        }
+
+        /// <summary>The assemblies the builder's extension methods live in. ReactiveUI.Wpf is not
+        /// loaded yet at startup - nothing has referenced it - so it is loaded on purpose rather
+        /// than looked for among the already-loaded assemblies.</summary>
+        private static IEnumerable<Assembly> ReactiveUIAssemblies()
+        {
+            foreach (var name in new[] { "ReactiveUI", "ReactiveUI.Wpf" })
+            {
+                Assembly? assembly = null;
+                try
+                {
+                    assembly = Assembly.Load(name);
+                }
+                catch
+                {
+                    // Not present in this ReactiveUI version's package layout.
+                }
+                if (assembly != null) yield return assembly;
+            }
+        }
+
+        private static object? InvokeBuilderStep(object builder, string methodName)
+        {
+            foreach (var assembly in ReactiveUIAssemblies())
+            {
+                foreach (var type in assembly.GetExportedTypes())
+                {
+                    if (!type.IsAbstract || !type.IsSealed) continue; // static classes only
+                    var method = type.GetMethod(methodName, BindingFlags.Public | BindingFlags.Static,
+                        new[] { builder.GetType() });
+                    if (method == null) continue;
+                    return method.Invoke(null, new[] { builder });
+                }
+            }
+            return null;
         }
 
         private static void LogCrash(string source, Exception? ex)
