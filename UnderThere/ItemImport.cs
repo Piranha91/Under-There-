@@ -12,7 +12,7 @@ namespace UnderThere
 {
     class ItemImport
     {
-        public static void CreateItems(UTconfig settings, HashSet<ModKey> UWsourcePlugins, IPatcherState<ISkyrimMod, ISkyrimModGetter> state)
+        public static void CreateItems(UTconfig settings, HashSet<ModKey> UWsourcePlugins, IPatcherState<ISkyrimMod, ISkyrimModGetter> state, MeshSlotPatcher? meshPatcher)
         {
             GetSourcePlugins(settings, UWsourcePlugins, state);
 
@@ -26,8 +26,8 @@ namespace UnderThere
                 currentItems.EditorID = EditorID;
                 currentItems.Flags |= LeveledItem.Flag.UseAll;
                 currentItems.Entries = new ExtendedList<LeveledItemEntry>();
-                
-                EditAndStoreUTitems(set, currentItems, settings.MakeItemsEquippable, settings.PatchableRaces, lItemsByGenderAndWealth, state);
+
+                EditAndStoreUTitems(set, currentItems, settings.MakeItemsEquippable, settings.PatchableRaces, lItemsByGenderAndWealth, state, meshPatcher);
 
                 set.LeveledList = currentItems.FormKey;
             }
@@ -85,7 +85,7 @@ namespace UnderThere
             }
         }
 
-        public static void EditAndStoreUTitems(UTSet set, LeveledItem currentItems, bool bMakeItemsEquipable, IReadOnlyCollection<FormLink<IRaceGetter>> patchableRaceFormLinks, Dictionary<GenderTarget, Dictionary<string, LeveledItem>> lItemsByGenderAndWealth,  IPatcherState<ISkyrimMod, ISkyrimModGetter> state)
+        public static void EditAndStoreUTitems(UTSet set, LeveledItem currentItems, bool bMakeItemsEquipable, IReadOnlyCollection<FormLink<IRaceGetter>> patchableRaceFormLinks, Dictionary<GenderTarget, Dictionary<string, LeveledItem>> lItemsByGenderAndWealth,  IPatcherState<ISkyrimMod, ISkyrimModGetter> state, MeshSlotPatcher? meshPatcher)
         {
             if (currentItems.Entries == null) return;
 
@@ -138,7 +138,7 @@ namespace UnderThere
                         case false: moddedItem.MajorFlags |= Armor.MajorFlag.NonPlayable; break;
                     }
 
-                    ModifyArmature(moddedItem, item.Slots, patchableRaceFormLinks, state); // sets slots and additional races for armature if necessary
+                    ModifyArmature(moddedItem, item, patchableRaceFormLinks, state, meshPatcher); // sets slots and additional races for armature if necessary
 
                     LeveledItemEntry entry = new LeveledItemEntry();
                     LeveledItemEntryData data = new LeveledItemEntryData();
@@ -238,7 +238,7 @@ namespace UnderThere
             }
         }
 
-        public static void ModifyArmature (IArmor moddedItem, List<int> slots, IReadOnlyCollection<FormLink<IRaceGetter>> patchableRaceFormLinks, IPatcherState<ISkyrimMod, ISkyrimModGetter> state)
+        public static void ModifyArmature (IArmor moddedItem, UTitem item, IReadOnlyCollection<FormLink<IRaceGetter>> patchableRaceFormLinks, IPatcherState<ISkyrimMod, ISkyrimModGetter> state, MeshSlotPatcher? meshPatcher)
         {
             foreach (var aa in moddedItem.Armature)
             {
@@ -246,8 +246,24 @@ namespace UnderThere
                 {
                     var moddedAA_override = state.PatchMod.ArmorAddons.GetOrAddAsOverride(moddedAA);
 
+                    // Read before EditARMAslots overwrites them: the mesh patcher needs to know
+                    // which slot the item was on to tell its own partition apart from body-part
+                    // markers baked into the same NIF.
+                    var originalSlots = moddedAA_override.BodyTemplate == null
+                        ? new List<int>()
+                        : Auxil.GetARMAslots(moddedAA_override.BodyTemplate)
+                            .Select(Auxil.MapSlotToInt).Where(x => x > 0).ToList();
+
                     SetAdditionalRaces(moddedAA_override, patchableRaceFormLinks);
-                    EditARMAslots(moddedAA_override, slots);
+                    EditARMAslots(moddedAA_override, item.Slots);
+
+                    // Keep the meshes in step with the slots that were just written to the record.
+                    // Registering the addon's originating plugin first lets BSA-packed meshes be found.
+                    if (meshPatcher != null && item.Slots.Count > 0)
+                    {
+                        meshPatcher.RegisterSourcePlugin(moddedAA.FormKey.ModKey);
+                        meshPatcher.PatchArmorAddon(moddedAA_override, originalSlots, item.Slots, item.PartitionOverrides);
+                    }
                 }
             }
         }

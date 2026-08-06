@@ -1,0 +1,86 @@
+<UserControl x:Class="UnderThere.UI.UC_Advanced"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:settings="clr-namespace:UnderThere.Settings"
+             xmlns:ui="clr-namespace:UnderThere.UI"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=ui:VM_Advanced}"
+             d:DesignHeight="700" d:DesignWidth="900">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
+        <StackPanel MaxWidth="900" HorizontalAlignment="Left">
+
+            <TextBlock Style="{StaticResource UT.PageTitle}" Text="Meshes &amp; Compatibility" />
+            <TextBlock Style="{StaticResource UT.PageSubtitle}"
+                       Text="How the underwear meshes are kept in step with the slots you assigned, and how the patch behaves alongside Schlongs of Skyrim." />
+
+            <Border Style="{StaticResource UT.Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource UT.SectionHeader}" Text="Mesh slot patching" />
+
+                    <CheckBox Style="{StaticResource UT.CheckBox}" IsChecked="{Binding PatchMeshSlots}"
+                              Content="Move mesh dismember partitions onto the slots assigned to each item" />
+                    <TextBlock Style="{StaticResource UT.Hint}" Margin="24,0,0,10"
+                               Text="A Skyrim mesh carries its own slot numbers in the BSDismemberSkinInstance partitions, separate from the ones in the armor records. Changing an item's slots without changing its mesh leaves the underwear rendering on the slot it was authored for, which is what all those 'now open the NIF in NifSkope' instructions in shared configs were about. With this on, the patcher does it: it copies each mesh, rewrites its partition numbers, and points the patched armor addon at the copy. Your installed mods are never modified." />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="240" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{StaticResource UT.FieldLabel}" Text="Patched mesh folder" />
+                        <TextBox Grid.Column="1" IsEnabled="{Binding PatchMeshSlots}"
+                                 Text="{Binding MeshOutputFolder, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Column="2" Style="{StaticResource UT.Hint}" Margin="12,0,0,0"
+                                   Text="Sub-folder of Data\meshes the patched copies are written to. Under a mod manager these land in the same place as the patch output." />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource UT.Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource UT.SectionHeader}" Text="Schlongs of Skyrim" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="240" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{StaticResource UT.FieldLabel}" Text="SOS support" />
+                        <ComboBox Grid.Column="1" SelectedItem="{Binding SOSSupport}"
+                                  ItemsSource="{Binding Source={ui:EnumBindingSource {x:Type settings:SOSmode}}}" />
+                        <TextBlock Grid.Column="2" Style="{StaticResource UT.Hint}" Margin="12,0,0,0"
+                                   Text="Auto detects Schlongs of Skyrim - Core.esm in the load order. When on, every item marked 'is a bottom' also gets slot 52 so it hides the schlong. No underwear item may itself sit on slot 52; the patch refuses to run if one does." />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource UT.Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource UT.SectionHeader}" Text="Diagnostics" />
+
+                    <CheckBox Style="{StaticResource UT.CheckBox}" IsChecked="{Binding VerboseMode}"
+                              Content="Verbose log" />
+                    <TextBlock Style="{StaticResource UT.Hint}" Margin="24,0,0,10"
+                               Text="Logs every armor addon and mesh the patch touches. Turn this on and attach the log when reporting a problem." />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="240" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{StaticResource UT.FieldLabel}" Text="Random seed" />
+                        <TextBox Grid.Column="1" Text="{Binding RandomSeed, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Column="2" Style="{StaticResource UT.Hint}" Margin="12,0,0,0"
+                                   Text="Fixes which set an NPC draws when several are tied, so repeated runs give the same result. Change it to reshuffle." />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

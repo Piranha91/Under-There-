@@ -554,7 +554,7 @@ namespace UnderThere.Settings
 
         [SynthesisOrder]
         [SynthesisTooltip("If assigned, NPCs that cannot be matched to a class or faction category will receive underwear from this category. Otherwise, these NPCs will receive the Default underwear set.")]
-        public string QualityForNoAssignment = Medium;
+        public string QualityForNoAssignment { get; set; } = Medium;
 
         [SynthesisOrder]
         [SynthesisTooltip("These factions will be ignored when assigning NPCs to a faction category, and no warning will be generated when Under There fails to match them.")]
@@ -606,7 +606,7 @@ namespace UnderThere.Settings
 
         [SynthesisOrder]
         [SynthesisTooltip("Default underwear set. Used if Assignment Mode is set to Default, or if no class/faction group could be assigned for the given NPC and no Quality for no Assignment was set.")]
-        public UTSet DefaultSet = new UTSet()
+        public UTSet DefaultSet { get; set; } = new UTSet()
         #region Defaults
         {
             Name = "Default Variant",
@@ -839,8 +839,17 @@ namespace UnderThere.Settings
         };
         #endregion
         [SynthesisIgnoreSetting]
+        [Newtonsoft.Json.JsonIgnore] // runtime-only: DefaultSet + Sets, recomputed at the start of every run
         public HashSet<UTSet> AllSets { get; set; } = new();
 
+
+        [SynthesisOrder]
+        [SynthesisTooltip("If checked, the dismember partitions inside each underwear item's meshes are rewritten to match the slots assigned above, so you no longer have to do it by hand in NifSkope. The original meshes are left untouched: patched copies are written into the folder below and the patched Armor Addon records are pointed at them.")]
+        public bool PatchMeshSlots { get; set; } = true;
+
+        [SynthesisOrder]
+        [SynthesisTooltip("Sub-folder of Data\\meshes that patched underwear meshes are written to.")]
+        public string MeshOutputFolder { get; set; } = "UnderThere";
 
         [SynthesisOrder]
         [SynthesisTooltip("If the patcher is crashing, please enable this and submit the resulting log when asking for help.")]

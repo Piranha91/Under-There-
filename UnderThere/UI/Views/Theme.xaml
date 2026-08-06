@@ -1,0 +1,76 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:UnderThere.UI">
+
+    <ui:BoolToVisibilityConverter x:Key="BoolToVis" />
+    <ui:InverseBoolConverter x:Key="Not" />
+    <ui:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis" />
+    <ui:EqualityToVisibilityConverter x:Key="EqualsToVis" />
+    <ui:EnumToBoolConverter x:Key="EnumToBool" />
+
+    <SolidColorBrush x:Key="UT.Accent" Color="#FF7FB3D5" />
+    <SolidColorBrush x:Key="UT.Muted" Color="#FF9AA5AF" />
+    <SolidColorBrush x:Key="UT.CardBorder" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="UT.CardBackground" Color="#14FFFFFF" />
+
+    <!--  Page title, one per page.  -->
+    <Style x:Key="UT.PageTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,2" />
+    </Style>
+
+    <!--  The sentence under a page title explaining what the page is for.  -->
+    <Style x:Key="UT.PageSubtitle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource UT.Muted}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+
+    <Style x:Key="UT.SectionHeader" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource UT.Accent}" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+
+    <Style x:Key="UT.Hint" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource UT.Muted}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Margin" Value="0,2,0,0" />
+    </Style>
+
+    <Style x:Key="UT.FieldLabel" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+    </Style>
+
+    <!--  A grouped block of related settings.  -->
+    <Style x:Key="UT.Card" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource UT.CardBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource UT.CardBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="14" />
+        <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+
+    <Style x:Key="UT.NavButton" TargetType="RadioButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+        <Setter Property="GroupName" Value="UTNav" />
+        <Setter Property="Margin" Value="8,4,8,0" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style x:Key="UT.CheckBox" TargetType="CheckBox">
+        <Setter Property="Margin" Value="0,4,0,4" />
+    </Style>
+
+    <Style x:Key="UT.SmallButton" TargetType="Button">
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="Margin" Value="4,0,0,0" />
+    </Style>
+
+</ResourceDictionary>

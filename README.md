@@ -55,7 +55,22 @@ Under There! is a Synthesis patcher heavily inspired by Equipable Underwear for 
 Install the patcher via Synthesis. Click “Git Repository” in the top left corner next to the + sign. If it is not visible in the Browse patcher list, click “Input” and paste in the patcher’s git repository URL: https://github.com/Piranha91/Under-There-. Wait a few seconds for it to find the patcher, click the bar under “Project” and select UnderThere\UnderThere.csproj. Wait another few seconds and click the checkbox that should turn blue in the bottom right corner. Then return to the main menu, click the circle next to Under-There- so that it turns into a checkbox, and click the Run (arrow) button at the bottom to run the patcher. It should only take a few seconds to complete. 
 
 <h2>Configuration</h2>
-The settings for Under There! are defined in the .json file found in Synthesis\Data\Under-There-\settings.json. The settings are editable under the patcher's settings tab. Hovering your cursor over each setting will bring up a tooltip telling you what that setting does.
+Under There! ships its own settings window. Select the patcher in Synthesis and click <b>Open Settings</b>; the window opens with the record pickers wired to your load order, and everything is saved to <code>Synthesis\Data\&lt;profile&gt;\Under-There-\settings.json</code> — the same file and the same format the older text-edited configuration used, so existing settings files (including the shared configs published on the Nexus) load unchanged.
+
+The window is organised as:
+
+- <b>Distribution</b> — how an NPC is matched to an underwear set (Default / Random / Class / Faction), whether outfits are applied through the NPC record or Spell Perk Item Distributor, and which NPCs are in scope at all.
+- <b>Underwear Sets</b> — the sets NPCs receive, and the armor records that make up each one. Per item you set the in-game name, weight, value, which gender wears it, whether it counts as a bottom, and which biped slots it should occupy.
+- <b>Categories</b> — the tiers (Poor / Medium / Rich by default) with the NPC classes and factions that map to each. A category is one object here rather than a key repeated across three separate dictionaries, and the editor warns about the mismatches that used to only show up mid-patch.
+- <b>NPCs & Races</b> — patchable and never-patched races, per-NPC overrides, and the block lists.
+- <b>Meshes & Compatibility</b> — automatic mesh slot patching, Schlongs of Skyrim handling, and diagnostics.
+
+<h3>Slots and meshes</h3>
+A Skyrim armor occupies its slots in two independent places: the biped flags on the ARMO/ARMA records, and the dismember partition numbers inside the mesh itself. Under There! has always rewritten the records; it now rewrites the meshes to match as well, so moving an item off slot 32 no longer means opening every NIF in NifSkope by hand.
+
+The original meshes are never modified. Each affected mesh is copied to <code>Data\meshes\UnderThere\</code> (the folder is configurable), the copy's partitions are rewritten, and the patched Armor Addon record is pointed at the copy. Meshes packed inside a BSA are read straight out of it. If you leave an item's slots unticked nothing is copied and nothing is patched.
+
+Only the partitions matching a slot the item already occupied are moved — underwear meshes often ship with a body baked into the same NIF, and its forearm/calf partitions are body-part markers rather than the item's own slot. When one NIF genuinely holds pieces belonging on different slots (a top and a bottom together), set the pairing explicitly with the item's <b>Mesh partition overrides</b>; the patch log says when it could not work the pairing out on its own.
 
 <h2>Acknowledgements:</h2>
 

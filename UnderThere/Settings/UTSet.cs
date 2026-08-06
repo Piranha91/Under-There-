@@ -22,6 +22,7 @@ namespace UnderThere.Settings
         public List<UTitem> Items { get; set; } = new List<UTitem>();
 
         [SynthesisIgnoreSetting]
+        [Newtonsoft.Json.JsonIgnore] // runtime-only: the leveled list this set is compiled into during a patch run
         public FormLink<ILeveledItemGetter> LeveledList { get; set; } = new FormLink<ILeveledItemGetter>();
     }
 

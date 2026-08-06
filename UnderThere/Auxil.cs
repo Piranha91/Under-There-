@@ -296,7 +296,7 @@ namespace UnderThere
         {
             foreach (var fact in npc.Factions)
             {
-                if (BlockedFactions.Contains(fact.Faction) && fact.Rank != 255) // 255 shows up as -1 in SSEedit
+                if (BlockedFactions.Contains(fact.Faction) && fact.Rank != -1) // Rank is signed; -1 is the "no rank" marker shown by SSEEdit
                 {
                     return true;
                 }

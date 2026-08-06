@@ -1,13 +1,36 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <!-- WinExe + UseWPF: the patcher doubles as its own settings UI, launched by Synthesis
+         through SetOpenForSettings (see App.xaml.cs). Synthesis still redirects stdout, so
+         the Console.WriteLine patch log is unaffected by the windowed subsystem. -->
+    <OutputType>WinExe</OutputType>
+    <!-- ReactiveUI.WPF 23.x (pulled in transitively by Mutagen.Bethesda.WPF via Noggog.WPF) ships
+         its WPF assembly only for net*-windows10.0.19041. A plain net10.0-windows (= windows7.0)
+         silently falls back to the .NET Framework 4.6.2 build and ReactiveUI type resolution
+         breaks at runtime, so pin the Windows platform version. -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>false</ImplicitUsings>
+    <RootNamespace>UnderThere</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup>
+    <!-- CA1416: the WPF surface is Windows-only by construction; the analyzer flags it because
+         TargetPlatformIdentifier is set manually rather than through a -windows TFM. -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Mutagen.Bethesda" Version="0.47.4" />
-    <PackageReference Include="Mutagen.Bethesda.Synthesis" Version="0.30.7" />
+    <PackageReference Include="Mutagen.Bethesda" Version="0.54.0" />
+    <PackageReference Include="Mutagen.Bethesda.Json" Version="0.54.0" />
+    <PackageReference Include="Mutagen.Bethesda.Synthesis" Version="0.36.0" />
+    <PackageReference Include="Mutagen.Bethesda.Synthesis.WPF" Version="0.36.0" />
+    <PackageReference Include="Mutagen.Bethesda.WPF" Version="0.54.0" />
     <PackageReference Include="Mutagen.Bethesda.FormKeys.SkyrimSE" Version="3.4" />
     <PackageReference Include="niflysharp" Version="1.3.0" />
+    <PackageReference Include="Extended.Wpf.Toolkit" Version="5.1.2" />
+    <PackageReference Include="ReactiveUI.Fody" Version="19.5.41" />
+    <PackageReference Include="Fody" Version="6.8.0">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
   <ItemGroup>
     <Content Include="Data\source\UnderThereGenderedItemFix.psc">

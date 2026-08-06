@@ -20,7 +20,7 @@ namespace UnderThere.Settings
 
         [SynthesisOrder]
         [SynthesisTooltip("Gender to which this underwear is to be assigned.")]
-        public GenderTarget Gender = GenderTarget.Mutual;
+        public GenderTarget Gender { get; set; } = GenderTarget.Mutual;
 
         [SynthesisOrder]
         [SynthesisTooltip("If checked, this item will be recognized as an underpant (for SOS compatibility).")]
@@ -41,5 +41,9 @@ namespace UnderThere.Settings
         [SynthesisOrder]
         [SynthesisTooltip("Armor & Armor Addon Slots to be used by this underwear (if blank, will use the slots of the imported record).")]
         public List<int> Slots { get; set; } = new List<int>();
+
+        [SynthesisOrder]
+        [SynthesisTooltip("Optional. Explicit dismember partition remapping for this item's meshes, for cases where the patcher cannot guess which mesh partition belongs on which of the slots above (e.g. one NIF holding both a top and a bottom). Any partition not listed here is remapped automatically.")]
+        public List<UTPartitionRemap> PartitionOverrides { get; set; } = new List<UTPartitionRemap>();
     }
 }

@@ -28,9 +28,11 @@ namespace UnderThere.Settings
         public string AssignmentGroup { get; set; } = string.Empty;
 
         [SynthesisIgnoreSetting]
+        [Newtonsoft.Json.JsonIgnore] // runtime-only: resolved from AssignmentSet during validation
         public UTSet AssignmentSet_Obj { get; set; } = new UTSet();
 
         [SynthesisIgnoreSetting]
+        [Newtonsoft.Json.JsonIgnore] // runtime-only
         public bool isNull { get; set; } = true;
 
         public static NPCassignment getSpecificNPC(FormKey fk, List<NPCassignment> assigments)

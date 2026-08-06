@@ -1,0 +1,113 @@
+<UserControl x:Class="UnderThere.UI.UC_Distribution"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ut="clr-namespace:UnderThere"
+             xmlns:settings="clr-namespace:UnderThere.Settings"
+             xmlns:ui="clr-namespace:UnderThere.UI"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=ui:VM_Distribution}"
+             d:DesignHeight="700" d:DesignWidth="900">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
+        <StackPanel MaxWidth="900" HorizontalAlignment="Left">
+
+            <TextBlock Style="{StaticResource UT.PageTitle}" Text="Distribution" />
+            <TextBlock Style="{StaticResource UT.PageSubtitle}"
+                       Text="How an NPC is matched to an underwear set, and which NPCs are in scope at all." />
+
+            <Border Style="{StaticResource UT.Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource UT.SectionHeader}" Text="Choosing a set" />
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="240" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{StaticResource UT.FieldLabel}" Text="Assignment mode" />
+                        <ComboBox Grid.Column="1" SelectedItem="{Binding AssignmentMode}"
+                                  ItemsSource="{Binding Source={ui:EnumBindingSource {x:Type ut:AssignmentMode}}}" />
+                        <TextBlock Grid.Column="2" Style="{StaticResource UT.Hint}" Margin="12,0,0,0"
+                                   Text="Default: everyone gets the Default set. Random: any set. Class / Faction: the NPC's class or factions pick a category, and a random set from that category is used." />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8"
+                          Visibility="{Binding AssignmentMode, Converter={StaticResource EqualsToVis}, ConverterParameter=Class}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="240" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{StaticResource UT.FieldLabel}" Text="Category for unmatched NPCs" />
+                        <ComboBox Grid.Column="1" IsEditable="True" Text="{Binding QualityForNoAssignment}"
+                                  ItemsSource="{Binding Main.Categories.CategoryNames}" />
+                        <TextBlock Grid.Column="2" Style="{StaticResource UT.Hint}" Margin="12,0,0,0"
+                                   Text="Used when an NPC's class matches no category. Leave blank to fall back to the Default set instead." />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8"
+                          Visibility="{Binding AssignmentMode, Converter={StaticResource EqualsToVis}, ConverterParameter=Faction}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="240" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{StaticResource UT.FieldLabel}" Text="Category for unmatched NPCs" />
+                        <ComboBox Grid.Column="1" IsEditable="True" Text="{Binding QualityForNoAssignment}"
+                                  ItemsSource="{Binding Main.Categories.CategoryNames}" />
+                        <TextBlock Grid.Column="2" Style="{StaticResource UT.Hint}" Margin="12,0,0,0"
+                                   Text="Used when none of an NPC's factions match a category. Leave blank to fall back to the Default set instead." />
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="240" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{StaticResource UT.FieldLabel}" Text="Apply outfits via" />
+                        <ComboBox Grid.Column="1" SelectedItem="{Binding OutfitAssignmentMode}"
+                                  ItemsSource="{Binding Source={ui:EnumBindingSource {x:Type settings:OutfitAssignmentMode}}}" />
+                        <TextBlock Grid.Column="2" Style="{StaticResource UT.Hint}" Margin="12,0,0,0"
+                                   Text="Record: the patched outfit is written into each NPC record. SPID: the outfit is distributed by Spell Perk Item Distributor instead, which conflicts with fewer other patchers." />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource UT.Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource UT.SectionHeader}" Text="Who gets underwear" />
+
+                    <CheckBox Style="{StaticResource UT.CheckBox}" IsChecked="{Binding PatchMales}" Content="Male NPCs" />
+                    <TextBlock Style="{StaticResource UT.Hint}" Margin="24,0,0,6"
+                               Text="Turning either gender off can leave levelled NPCs of the other gender without underwear. Recommended to leave both on." />
+
+                    <CheckBox Style="{StaticResource UT.CheckBox}" IsChecked="{Binding PatchFemales}" Content="Female NPCs" />
+
+                    <CheckBox Style="{StaticResource UT.CheckBox}" IsChecked="{Binding PatchNakedNpcs}"
+                              Content="NPCs that spawn with no clothes or armor" />
+
+                    <CheckBox Style="{StaticResource UT.CheckBox}" IsChecked="{Binding PatchSummonedNpcs}"
+                              Content="Summoned NPCs" />
+
+                    <CheckBox Style="{StaticResource UT.CheckBox}" IsChecked="{Binding PatchGhosts}"
+                              Content="Ghost NPCs" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource UT.Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource UT.SectionHeader}" Text="In-game behaviour" />
+                    <CheckBox Style="{StaticResource UT.CheckBox}" IsChecked="{Binding MakeItemsEquippable}"
+                              Content="Underwear is lootable and equippable by the player" />
+                    <TextBlock Style="{StaticResource UT.Hint}" Margin="24,0,0,0"
+                               Text="When off the items are flagged non-playable: they stay invisible in inventories but can still be removed by mods that undress actors through scripts." />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
