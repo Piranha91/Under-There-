@@ -1,11 +1,15 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
+using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Cache;
+using Mutagen.Bethesda.Skyrim;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using UnderThere.Settings;
+using UnderThere.UI.Preview;
 
 namespace UnderThere.UI
 {
@@ -41,6 +45,17 @@ namespace UnderThere.UI
 
         [Reactive] public VM_Set? SelectedSet { get; set; }
 
+        /// <summary>The live 3D preview, attached by VM_Main once construction is far enough
+        /// along. Null when no game environment exists - the panel then simply doesn't render.</summary>
+        [Reactive] public VM_SetPreview? Preview { get; set; }
+
+        /// <summary>NPCs the preview dresses up. Persisted on <see cref="UTconfig"/>.</summary>
+        [Reactive] public FormKey PreviewNpcMale { get; set; }
+        [Reactive] public FormKey PreviewNpcFemale { get; set; }
+
+        public ILinkCache? LinkCache => _linkCache;
+        public IEnumerable<Type> NpcType { get; } = new[] { typeof(INpcGetter) };
+
         public ICommand AddSet { get; }
 
         public void DuplicateSet(VM_Set set)
@@ -70,12 +85,17 @@ namespace UnderThere.UI
                 Sets.Add(VM_Set.FromModel(set, _linkCache, this, isDefaultSet: false));
             }
             SelectedSet = Sets.FirstOrDefault();
+
+            PreviewNpcMale = model.PreviewNpcMale.FormKey;
+            PreviewNpcFemale = model.PreviewNpcFemale.FormKey;
         }
 
         public void Dump(UTconfig model)
         {
             model.DefaultSet = DefaultSet.ToModel();
             model.Sets = Sets.Select(x => x.ToCategoryModel()).ToList();
+            model.PreviewNpcMale = new FormLink<INpcGetter>(PreviewNpcMale);
+            model.PreviewNpcFemale = new FormLink<INpcGetter>(PreviewNpcFemale);
         }
 
         /// <summary>Categories that at least one set feeds. A category with definitions but no set

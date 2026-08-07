@@ -43,6 +43,20 @@ namespace UnderThere.UI
             Load(model);
             DisplayedPage = Distribution;
 
+            // The live set preview needs a game environment for meshes and textures; without one
+            // the Sets page just shows no preview panel. Never let it break the settings window.
+            if (state.HasEnvironment)
+            {
+                try
+                {
+                    Sets.Preview = new Preview.VM_SetPreview(state, Sets);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine("Set preview unavailable: " + ex);
+                }
+            }
+
             // The nav buttons bind IsChecked (not Command) so that keyboard navigation between
             // them switches the page too, rather than only leaving the button visually selected.
             this.WhenAnyValue(x => x.SelectedPage).Subscribe(page => DisplayedPage = page switch

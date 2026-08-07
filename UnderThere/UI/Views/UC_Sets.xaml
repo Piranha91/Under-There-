@@ -6,6 +6,7 @@
              xmlns:mutagen="clr-namespace:Mutagen.Bethesda.WPF.Plugins;assembly=Mutagen.Bethesda.WPF"
              xmlns:settings="clr-namespace:UnderThere.Settings"
              xmlns:ui="clr-namespace:UnderThere.UI"
+             xmlns:preview="clr-namespace:UnderThere.UI.Preview"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=ui:VM_Sets}"
              d:DesignHeight="700" d:DesignWidth="1000">
@@ -170,9 +171,10 @@
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="280" />
             <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3">
             <TextBlock Style="{StaticResource UT.PageTitle}" Text="Underwear Sets" />
             <TextBlock Style="{StaticResource UT.PageSubtitle}"
                        Text="A set is what one NPC receives: usually a bottom plus, for women, a top. Each set belongs to a category, and an NPC matched to that category is given one of its sets at random." />
@@ -209,5 +211,41 @@
                 </DockPanel>
             </TabItem>
         </TabControl>
+
+        <!--  Live 3D preview of the selected set. Content stays null (nothing renders) when no
+              game environment could be built - VM_Main only attaches the preview when one exists.  -->
+        <ContentControl Grid.Row="1" Grid.Column="2" Content="{Binding Preview}" Focusable="False">
+            <ContentControl.ContentTemplate>
+                <DataTemplate DataType="{x:Type preview:VM_SetPreview}">
+                    <DockPanel Width="380" Margin="16,0,0,0">
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource UT.SectionHeader}" Text="Live preview" />
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Style="{StaticResource UT.FieldLabel}" Text="Model" />
+                            <RadioButton Content="Male" VerticalAlignment="Center" Margin="0,0,12,0"
+                                         IsChecked="{Binding PreviewFemale, Converter={StaticResource Not}}" />
+                            <RadioButton Content="Female" VerticalAlignment="Center"
+                                         IsChecked="{Binding PreviewFemale}" />
+                        </StackPanel>
+                        <Expander DockPanel.Dock="Top" Header="Preview models" IsExpanded="False" Margin="0,0,0,6">
+                            <StackPanel Margin="0,6,0,0">
+                                <TextBlock Style="{StaticResource UT.Hint}" Margin="0,0,0,4"
+                                           Text="The NPCs the set is previewed on. Any male / female NPC works; their own body and face are used." />
+                                <TextBlock Style="{StaticResource UT.FieldLabel}" Text="Male model" />
+                                <mutagen:FormKeyPicker MaxHeight="180"
+                                                       FormKey="{Binding Sets.PreviewNpcMale, Mode=TwoWay}"
+                                                       LinkCache="{Binding Sets.LinkCache}"
+                                                       ScopedTypes="{Binding Sets.NpcType}" />
+                                <TextBlock Style="{StaticResource UT.FieldLabel}" Margin="0,6,0,0" Text="Female model" />
+                                <mutagen:FormKeyPicker MaxHeight="180"
+                                                       FormKey="{Binding Sets.PreviewNpcFemale, Mode=TwoWay}"
+                                                       LinkCache="{Binding Sets.LinkCache}"
+                                                       ScopedTypes="{Binding Sets.NpcType}" />
+                            </StackPanel>
+                        </Expander>
+                        <preview:UC_SetPreview />
+                    </DockPanel>
+                </DataTemplate>
+            </ContentControl.ContentTemplate>
+        </ContentControl>
     </Grid>
 </UserControl>

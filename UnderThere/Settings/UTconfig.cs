@@ -858,5 +858,13 @@ namespace UnderThere.Settings
         [SynthesisOrder]
         [SynthesisTooltip("Random seed for selecting underwear from categories and breaking ties for faction category assignment.")]
         public int RandomSeed { get; set; } = 1753;
+
+        [SynthesisOrder]
+        [SynthesisTooltip("NPC used as the male mannequin in the settings UI's live set preview. Patching is unaffected.")]
+        public FormLink<INpcGetter> PreviewNpcMale { get; set; } = Skyrim.Npc.Belethor;
+
+        [SynthesisOrder]
+        [SynthesisTooltip("NPC used as the female mannequin in the settings UI's live set preview. Patching is unaffected.")]
+        public FormLink<INpcGetter> PreviewNpcFemale { get; set; } = Skyrim.Npc.Ysolda;
     }
 }

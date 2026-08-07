@@ -19,6 +19,10 @@ namespace UnderThere.UI
         /// <summary>Null when no game environment could be built; the record pickers then have
         /// nothing to search, but every other setting still edits and saves.</summary>
         ILinkCache<ISkyrimMod, ISkyrimModGetter>? LinkCache { get; }
+        /// <summary>The full game environment (data folder, load order, link cache). Null when no
+        /// game install could be found. The live set preview needs it to find meshes and textures
+        /// (loose files and BSAs); nothing else should, so prefer <see cref="LinkCache"/>.</summary>
+        IGameEnvironment<ISkyrimMod, ISkyrimModGetter>? Environment { get; }
         string SettingsFolder { get; }
         /// <summary>False when no game environment could be built (no Skyrim install found), in
         /// which case the record pickers are unusable but text/number settings still edit fine.</summary>
@@ -53,6 +57,8 @@ namespace UnderThere.UI
         public string? EnvironmentError { get; private set; }
 
         public ILinkCache<ISkyrimMod, ISkyrimModGetter>? LinkCache => _environment.Value?.LinkCache;
+
+        public IGameEnvironment<ISkyrimMod, ISkyrimModGetter>? Environment => _environment.Value;
 
         public string SettingsFolder =>
             _state.ExtraSettingsDataPath?.Path ?? Path.Combine(AppContext.BaseDirectory, "Settings");
@@ -92,6 +98,8 @@ namespace UnderThere.UI
         public string? EnvironmentError { get; private set; }
 
         public ILinkCache<ISkyrimMod, ISkyrimModGetter>? LinkCache => _environment.Value?.LinkCache;
+
+        public IGameEnvironment<ISkyrimMod, ISkyrimModGetter>? Environment => _environment.Value;
 
         public string SettingsFolder { get; }
     }
