@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using CharacterViewer.Rendering;
+using SkyRender;
+using SkyRender.Character;
 
 namespace UnderThere.UI.Preview
 {
@@ -45,11 +46,11 @@ namespace UnderThere.UI.Preview
             }
         }
 
-        public IList<CharacterViewerLightingLayout> UserLightingLayouts { get; } =
-            new ObservableCollection<CharacterViewerLightingLayout>();
+        public IList<LightingLayout> UserLightingLayouts { get; } =
+            new ObservableCollection<LightingLayout>();
 
-        public IList<CharacterViewerLightingColorScheme> UserLightingColorSchemes { get; } =
-            new ObservableCollection<CharacterViewerLightingColorScheme>();
+        public IList<LightingColorScheme> UserLightingColorSchemes { get; } =
+            new ObservableCollection<LightingColorScheme>();
 
         public bool CharacterViewerVerboseLog
         {

@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using CharacterViewer.Rendering;
-using CharacterViewer.Rendering.Offscreen;
+using SkyRender;
+using SkyRender.Character;
+using SkyRender.Offscreen;
+using SkyRender.Character.Offscreen;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Wpf;
 

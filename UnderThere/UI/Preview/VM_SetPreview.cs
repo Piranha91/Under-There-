@@ -7,7 +7,8 @@ using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using System.Threading.Tasks;
 using System.Windows;
-using CharacterViewer.Rendering;
+using SkyRender;
+using SkyRender.Character;
 using Mutagen.Bethesda.Plugins;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
@@ -17,7 +18,7 @@ namespace UnderThere.UI.Preview
 {
     /// <summary>
     /// Live 3D preview of the currently-selected underwear set, rendered on the configured male or
-    /// female preview NPC via CharacterViewer.Rendering. Owns the renderer's whole object graph
+    /// female preview NPC via SkyRender. Owns the renderer's whole object graph
     /// (Under There has no DI container) and re-renders - throttled - whenever the selected set,
     /// its items, the gender toggle, or the preview NPCs change.
     /// </summary>
@@ -42,7 +43,7 @@ namespace UnderThere.UI.Preview
             _resolver = new SetPreviewResolver(state);
 
             var logger = new UtViewerLogger();
-            var logGate = new CharacterViewerLogGate();
+            var logGate = new RenderLogGate();
             var viewerSettings = new UtViewerSettings();
             var dataFolder = new UtDataFolderProvider(state);
             _bsaProvider = new UtBsaProvider(state);

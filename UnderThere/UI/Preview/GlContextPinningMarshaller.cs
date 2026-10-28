@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
-using CharacterViewer.Rendering;
+using SkyRender;
+using SkyRender.Character;
 using OpenTK.Wpf;
 
 namespace UnderThere.UI.Preview

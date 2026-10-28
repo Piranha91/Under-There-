@@ -1,5 +1,6 @@
 using System;
-using CharacterViewer.Rendering;
+using SkyRender;
+using SkyRender.Character;
 
 namespace UnderThere.UI.Preview
 {
@@ -8,7 +9,7 @@ namespace UnderThere.UI.Preview
     /// window of its own; errors additionally go to the console so a Synthesis-launched settings
     /// session captures them in its redirected stdout.
     /// </summary>
-    public sealed class UtViewerLogger : ICharacterViewerLogger
+    public sealed class UtViewerLogger : IRenderLogger
     {
         public void LogMessage(string message)
         {

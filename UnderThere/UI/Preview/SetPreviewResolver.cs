@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using CharacterViewer.Rendering;
+using SkyRender;
+using SkyRender.Character;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Cache;
 using Mutagen.Bethesda.Skyrim;
@@ -48,7 +49,7 @@ namespace UnderThere.UI.Preview
             npcGetter = ResolveTraitsTemplate(npcGetter, linkCache);
             var appearanceKey = npcGetter.FormKey;
 
-            var sex = IsFemale(npcGetter) ? Sex.Female : Sex.Male;
+            var sex = IsFemale(npcGetter) ? NpcGender.Female : NpcGender.Male;
             string npcName = npcGetter.Name?.String ?? npcGetter.EditorID ?? appearanceKey.ToString();
 
             FormKey? npcRaceKey = !npcGetter.Race.IsNull ? npcGetter.Race.FormKey : null;
@@ -147,7 +148,7 @@ namespace UnderThere.UI.Preview
                 HeadMeshPath = headPath,
                 HairMeshPath = hairPath,
                 TailMeshPath = tailPath,
-                Sex = sex,
+                Gender = sex,
                 SkeletonPath = skeletonPath,
                 ResolutionChains = chains,
                 TxstTextures = txstTextures,
@@ -174,7 +175,7 @@ namespace UnderThere.UI.Preview
             if (!linkCache.TryResolve<INpcGetter>(npcFormKey, out var npcGetter)) return result;
             npcGetter = ResolveTraitsTemplate(npcGetter, linkCache);
 
-            var sex = IsFemale(npcGetter) ? Sex.Female : Sex.Male;
+            var sex = IsFemale(npcGetter) ? NpcGender.Female : NpcGender.Male;
             FormKey? npcRaceKey = !npcGetter.Race.IsNull ? npcGetter.Race.FormKey : null;
             FormKey? armorRaceKey = ResolveArmorRaceKey(npcGetter, linkCache);
 
@@ -188,7 +189,7 @@ namespace UnderThere.UI.Preview
             return result;
         }
 
-        private void AppendArmorMeshOverrides(IArmorGetter armor, Sex sex, FormKey? npcRaceKey,
+        private void AppendArmorMeshOverrides(IArmorGetter armor, NpcGender sex, FormKey? npcRaceKey,
             FormKey? armorRaceKey, ILinkCache linkCache, HashSet<string> seenKeys, List<MeshOverride> result)
         {
             if (armor.Armature == null) return;
@@ -326,10 +327,10 @@ namespace UnderThere.UI.Preview
             return false;
         }
 
-        private static string? GetWorldModelPath(IArmorAddonGetter armaGetter, Sex sex)
+        private static string? GetWorldModelPath(IArmorAddonGetter armaGetter, NpcGender sex)
         {
             if (armaGetter.WorldModel == null) return null;
-            var model = sex == Sex.Female ? armaGetter.WorldModel.Female : armaGetter.WorldModel.Male;
+            var model = sex == NpcGender.Female ? armaGetter.WorldModel.Female : armaGetter.WorldModel.Male;
             if (model?.File == null) return null;
             string path = model.File.GivenPath;
             if (string.IsNullOrWhiteSpace(path)) return null;
@@ -337,13 +338,13 @@ namespace UnderThere.UI.Preview
         }
 
         private static Dictionary<int, string> ResolveTxstTextures(
-            IArmorAddonGetter armaGetter, Sex sex, ILinkCache linkCache)
+            IArmorAddonGetter armaGetter, NpcGender sex, ILinkCache linkCache)
         {
             var result = new Dictionary<int, string>();
             try
             {
                 if (armaGetter.SkinTexture == null) return result;
-                var skinTextureLink = sex == Sex.Female ? armaGetter.SkinTexture.Female : armaGetter.SkinTexture.Male;
+                var skinTextureLink = sex == NpcGender.Female ? armaGetter.SkinTexture.Female : armaGetter.SkinTexture.Male;
                 if (skinTextureLink == null || skinTextureLink.IsNull) return result;
                 if (!linkCache.TryResolve<ITextureSetGetter>(skinTextureLink.FormKey, out var txst)) return result;
                 PopulateTxstSlots(txst, result);
@@ -356,12 +357,12 @@ namespace UnderThere.UI.Preview
         }
 
         private static List<(string ShapeName, int ShapeIndex, Dictionary<int, string> Slots)>
-            ResolveAlternateTextures(IArmorAddonGetter armaGetter, Sex sex, ILinkCache linkCache)
+            ResolveAlternateTextures(IArmorAddonGetter armaGetter, NpcGender sex, ILinkCache linkCache)
         {
             var result = new List<(string, int, Dictionary<int, string>)>();
             try
             {
-                var model = sex == Sex.Female ? armaGetter.WorldModel?.Female : armaGetter.WorldModel?.Male;
+                var model = sex == NpcGender.Female ? armaGetter.WorldModel?.Female : armaGetter.WorldModel?.Male;
                 var alts = model?.AlternateTextures;
                 if (alts == null || alts.Count == 0) return result;
 
@@ -427,12 +428,12 @@ namespace UnderThere.UI.Preview
             "textures\\actors\\character\\FaceGenData\\FaceTint\\" + formKey.ModKey.FileName + "\\" +
             formKey.ID.ToString("X8") + ".dds";
 
-        private static string? ResolveSkeletonPath(INpcGetter npcGetter, Sex sex, ILinkCache linkCache)
+        private static string? ResolveSkeletonPath(INpcGetter npcGetter, NpcGender sex, ILinkCache linkCache)
         {
             if (npcGetter.Race.IsNull) return null;
             if (!linkCache.TryResolve<IRaceGetter>(npcGetter.Race.FormKey, out var race)) return null;
             if (race.SkeletalModel == null) return null;
-            var skelModel = sex == Sex.Female ? race.SkeletalModel.Female : race.SkeletalModel.Male;
+            var skelModel = sex == NpcGender.Female ? race.SkeletalModel.Female : race.SkeletalModel.Male;
             if (skelModel?.File == null) return null;
             string path = skelModel.File.GivenPath;
             if (string.IsNullOrWhiteSpace(path)) return null;

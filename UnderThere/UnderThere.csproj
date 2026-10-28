@@ -40,15 +40,15 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
-  <!-- CharacterViewer.Rendering powers the live Set preview. Prefer a sibling source checkout
-       (s:\Dev\SynthEBD\CharacterViewer.Rendering) so renderer changes are picked up live; fall
+  <!-- SkyRender.Character (with core SkyRender) powers the live Set preview. Prefer a sibling source checkout
+       (s:\Dev\SynthEBD\SkyRender\src\SkyRender.Character) so renderer changes are picked up live; fall
        back to the NuGet package otherwise. NOTE: the package is not published yet, so machines
        without the local checkout (including Synthesis git builds) cannot build until it is. -->
-  <ItemGroup Condition="Exists('..\..\SynthEBD\CharacterViewer.Rendering\CharacterViewer.Rendering.csproj')">
-    <ProjectReference Include="..\..\SynthEBD\CharacterViewer.Rendering\CharacterViewer.Rendering.csproj" />
+  <ItemGroup Condition="Exists('..\..\SynthEBD\SkyRender\src\SkyRender.Character\SkyRender.Character.csproj')">
+    <ProjectReference Include="..\..\SynthEBD\SkyRender\src\SkyRender.Character\SkyRender.Character.csproj" />
   </ItemGroup>
-  <ItemGroup Condition="!Exists('..\..\SynthEBD\CharacterViewer.Rendering\CharacterViewer.Rendering.csproj')">
-    <PackageReference Include="SynthEBD.CharacterViewer.Rendering" Version="2.7.0" />
+  <ItemGroup Condition="!Exists('..\..\SynthEBD\SkyRender\src\SkyRender.Character\SkyRender.Character.csproj')">
+    <PackageReference Include="SkyRender.Character" Version="3.0.0" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Data\source\UnderThereGenderedItemFix.psc">

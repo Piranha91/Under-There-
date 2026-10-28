@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:preview="clr-namespace:UnderThere.UI.Preview"
              xmlns:glWpf="clr-namespace:OpenTK.Wpf;assembly=GLWpfControl"
-             xmlns:cvrv="clr-namespace:CharacterViewer.Rendering.Views;assembly=CharacterViewer.Rendering"
+             xmlns:cvrv="clr-namespace:SkyRender.Character.Views;assembly=SkyRender.Character"
              mc:Ignorable="d"
              d:DesignHeight="540" d:DesignWidth="360"
              d:DataContext="{d:DesignInstance Type=preview:VM_SetPreview}">
