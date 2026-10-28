@@ -49,11 +49,8 @@ namespace UnderThere.UI.Preview
             var assetResolver = new GameAssetResolver(dataFolder, _bsaProvider, logGate, logger);
             var meshSource = new UtNpcMeshDataSource(_resolver, state);
             var previewCache = new CharacterPreviewCache(meshSource, assetResolver, logger, logGate, viewerSettings);
-            var bsdParser = new BsdFileParser(logger, logGate);
-            var triParser = new BodyTriFileParser(logger);
-            var deformer = new BodySlideDeformer(logger, logGate);
 
-            Viewer = new VM_CharacterViewer(deformer, bsdParser, triParser, assetResolver,
+            Viewer = new VM_CharacterViewer(assetResolver,
                 viewerSettings, previewCache, logGate, logger);
             Viewer.BackgroundColor = System.Windows.Media.Color.FromRgb(0x22, 0x22, 0x22);
 
